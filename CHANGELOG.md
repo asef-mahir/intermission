@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.3 — 2026-12-07
+
+- Stop the pause cover from briefly flashing when navigating between pages on an enabled site while its reminder cooldown is active. The cover now mounts only after the cooldown check decides a pause is needed.
+
 ## 1.0.2 — 2026-11-28
 
 Keep site-level keyboard shortcuts from interfering with the vent writing area.

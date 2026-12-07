@@ -7,7 +7,7 @@
   <p><strong>English · বাংলা (Bangla) · Chrome · Brave</strong></p>
 </div>
 
-> **Availability:** Intermission is not listed in the Chrome Web Store yet. The versioned manual-install package is available from the [Intermission 1.0.2 GitHub Release](https://github.com/asef-mahir/intermission/releases/tag/v1.0.2).
+> **Availability:** Intermission is not listed in the Chrome Web Store yet. The versioned manual-install package is available from the [Intermission 1.0.3 GitHub Release](https://github.com/asef-mahir/intermission/releases/tag/v1.0.3).
 
 ---
 
@@ -32,7 +32,7 @@ Explore more captures in [`store/screenshots/`](store/screenshots/).
 
 ## Install in Chrome or Brave
 
-Until the Chrome Web Store listing is available, install Intermission from its versioned GitHub Release package. [Download `intermission-1.0.2.zip`](https://github.com/asef-mahir/intermission/releases/download/v1.0.2/intermission-1.0.2.zip) and extract it.
+Until the Chrome Web Store listing is available, install Intermission from its versioned GitHub Release package. [Download `intermission-1.0.3.zip`](https://github.com/asef-mahir/intermission/releases/download/v1.0.3/intermission-1.0.3.zip) and extract it.
 
 1. Open your browser's extensions page:
 
@@ -42,7 +42,7 @@ Until the Chrome Web Store listing is available, install Intermission from its v
    | Brave | [`brave://extensions`](brave://extensions) |
 
 2. Turn on **Developer mode** and select **Load unpacked**.
-3. Choose the extracted package folder—the folder where `manifest.json` is directly visible (for example, `…/intermission-1.0.2/manifest.json`). Choose the folder, not the ZIP file or its parent folder.
+3. Choose the extracted package folder—the folder where `manifest.json` is directly visible (for example, `…/intermission-1.0.3/manifest.json`). Choose the folder, not the ZIP file or its parent folder.
 4. Open Intermission's popup, select **Settings**, and review the first-run disclosure.
 5. Choose your language and sites. Grant host access when the browser asks.
 6. Open or refresh a selected site to see Intermission.
@@ -106,12 +106,12 @@ node scripts/build.js
 The build creates:
 
 - `dist/unpacked/` — a clean folder for **Load unpacked**.
-- `dist/intermission-1.0.2.zip` — the versioned extension package for distribution.
+- `dist/intermission-1.0.3.zip` — the versioned extension package for distribution.
 
 To publish a future manual-install package after its source commit is pushed:
 
 1. Bump the version in `manifest.json`, `package.json`, and `CHANGELOG.md`, then rebuild the package.
-2. In GitHub, open **Releases → Draft a new release** and create a tag matching the new version (for example, `v1.0.3`) from the finalized `main` branch.
+2. In GitHub, open **Releases → Draft a new release** and create a tag matching the new version (for example, `v1.0.4`) from the finalized `main` branch.
 3. Attach `dist/intermission-<version>.zip` as the release asset and publish the release.
 4. Keep `dist/` out of git; the ZIP belongs as a versioned release asset, not a source file.
 
@@ -142,7 +142,7 @@ The validation checks the manifest and referenced files, JSON, icon dimensions, 
 
 ## Verification
 
-The 1.0.2 build has been tested in an isolated Chrome profile for the core pause flow, breathing, fact reveal, check-ins, language switching, keyboard focus handling, already-open tab injection, permission cleanup, fail-open behavior, strict-CSP rendering, and clean-profile package installation. The updated settings-page permission flows (grant, deny, removal failure, language switching, and focus retention) were additionally exercised in a browser test harness; the real Chrome host-permission prompt still needs a manual check. The unpacked package has also been manually loaded and confirmed working in Brave.
+The 1.0.2 feature set was tested in an isolated Chrome profile for the core pause flow, breathing, fact reveal, check-ins, language switching, keyboard focus handling, already-open tab injection, permission cleanup, fail-open behavior, strict-CSP rendering, and clean-profile package installation. The updated settings-page permission flows (grant, deny, removal failure, language switching, and focus retention) were additionally exercised in a browser test harness; the real Chrome host-permission prompt still needs a manual check. The unpacked package has also been manually loaded and confirmed working in Brave. The 1.0.3 patch was verified in a focused browser harness: a cooldown pass no longer mounts the pause cover, while a normal pause still renders and keeps the page inert.
 
 ## Project links
 
@@ -154,4 +154,4 @@ The 1.0.2 build has been tested in an isolated Chrome profile for the core pause
 
 ---
 
-<p align="center"><sub>Intermission 1.0.2 · A little room for a more intentional next click.</sub></p>
+<p align="center"><sub>Intermission 1.0.3 · A little room for a more intentional next click.</sub></p>

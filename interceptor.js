@@ -3325,10 +3325,16 @@
         return;
       }
 
+      // Only mount once the pause is certain. The page has stayed hidden behind
+      // the registered CSS until this point, so this also keeps a cooldown pass
+      // from flashing the overlay during in-site navigation.
+      if (!mountCover()) {
+        revealPage();
+        return;
+      }
+      setPageInert(true);
       copy = await loadCopy(settings.language);
       if (!isCurrentInstance()) return;
-      if (!host) mountCover();
-      setPageInert(true);
       view = "greeting";
       await showGreeting();
     } catch (error) {
@@ -3383,8 +3389,11 @@
 
   function start() {
     try {
+      // Do not mount the cover yet. The registered CSS already keeps the page
+      // hidden, and the cooldown check may decide this navigation should pass
+      // straight through. Mounting here would paint the pause for a frame or
+      // two on every full-page navigation inside an enabled site.
       if (document.documentElement) {
-        mountCover();
         void checkAndShow();
         armStartupWatchdog();
         return;
@@ -3393,7 +3402,6 @@
       const observer = new MutationObserver(() => {
         if (!document.documentElement) return;
         observer.disconnect();
-        mountCover();
         void checkAndShow();
         armStartupWatchdog();
       });

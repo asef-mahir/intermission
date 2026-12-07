@@ -1,4 +1,4 @@
-# Chrome Web Store listing — Intermission 1.0.2
+# Chrome Web Store listing — Intermission 1.0.3
 
 Use this file to fill the Chrome Web Store dashboard. Copy is final unless a fact changes.
 
@@ -125,7 +125,7 @@ Recommended order: greeting, breathing timer, fact, check-in, first-run disclosu
 2. Confirm these URLs load:
    - https://asef-mahir.github.io/intermission/
    - https://asef-mahir.github.io/intermission/privacy.html
-3. Run `node scripts/build.js` and confirm the ZIP is `dist/intermission-1.0.2.zip`.
+3. Run `node scripts/build.js` and confirm the ZIP is `dist/intermission-1.0.3.zip`.
 4. Upload the ZIP in the Chrome Web Store developer dashboard.
 5. Paste the short and detailed descriptions, category, languages, and URLs.
 6. Upload the five screenshots, tile, and marquee.
