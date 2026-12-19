@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.4 — 2026-12-20
+
+Keep the pause overlay attached when a site resets the document root.
+
+- Reattach the overlay and restore the page-visibility state if a site removes unexpected children or attributes from `<html>`, such as during X's startup hydration.
+- Re-apply `inert` and `aria-hidden` when a site replaces or clears `<body>` during startup.
+- Preserve the released-page marker and visibility override so dismissing a pause before hydration no longer falls into the 8-second blank-screen fail-open window.
+
 ## 1.0.3 — 2026-12-07
 
 - Stop the pause cover from briefly flashing when navigating between pages on an enabled site while its reminder cooldown is active. The cover now mounts only after the cooldown check decides a pause is needed.

@@ -1,12 +1,12 @@
 # Release Issue List
 
-**Status:** Extension implementation and GitHub Pages are ready. GitHub Releases provides manual-install packages; Chrome Web Store submission remains paused. Version 1.0.3 keeps the 1.0.2 feature set and stops the pause cover from briefly flashing during full-page navigation inside an enabled site while its reminder cooldown is active.
+**Status:** Extension implementation and GitHub Pages are ready. GitHub Releases provides manual-install packages; Chrome Web Store submission remains paused. Version 1.0.4 keeps the 1.0.3 behavior and keeps the pause overlay attached, with visibility and inert state restored, when a site resets the document root during startup.
 **Target:** Chrome Web Store, public release.
 **Product name:** **Intermission**.
-**Current build:** `1.0.3` (published), packaged as `dist/intermission-1.0.3.zip`.
-**Last verified:** 2026-11-25 in an isolated Chrome 158 profile. The 2026-11-28 permission-UI changes were exercised in a stubbed Chromium harness covering grant, deny, request error, toggle on/off, removal failure, language switching, cross-tab updates, and double-submit; the real Chrome host-permission prompt still needs a manual check.
+**Current build:** `1.0.4` (published), packaged as `dist/intermission-1.0.4.zip`.
+**Last verified:** 2026-11-25 in an isolated Chrome 158 profile. The 2026-11-28 permission-UI changes were exercised in a stubbed Chromium harness covering grant, deny, request error, toggle on/off, removal failure, language switching, cross-tab updates, and double-submit; the real Chrome host-permission prompt still needs a manual check. The 1.0.4 document-root guard was verified on 2026-12-20 against live x.com in an isolated Chrome 159 profile.
 
-> The line references in the issue descriptions below describe the original `0.1.0` build. Release hardening was completed in 1.0.0; 1.0.1 refined focus styling; 1.0.2 isolates vent textarea input from page-level shortcuts, aligns new-site checkboxes with permission grants, verifies permission removal before dropping a site, preserves keyboard focus on per-site toggles, and updates visible time-check-in and action copy when the language changes; 1.0.3 removes a brief pause-cover flash during in-site navigation while the reminder cooldown is active.
+> The line references in the issue descriptions below describe the original `0.1.0` build. Release hardening was completed in 1.0.0; 1.0.1 refined focus styling; 1.0.2 isolates vent textarea input from page-level shortcuts, aligns new-site checkboxes with permission grants, verifies permission removal before dropping a site, preserves keyboard focus on per-site toggles, and updates visible time-check-in and action copy when the language changes; 1.0.3 removes a brief pause-cover flash during in-site navigation while the reminder cooldown is active; 1.0.4 keeps the pause overlay attached and restores page visibility and inert state when a site resets the document root during startup (for example, X's hydration).
 
 **Scope lock — these are not changing:**
 
@@ -43,7 +43,7 @@ P0 means “must be fixed and verified before submission.” P1 means “must be
 
 | ID | Status | What was done / what remains |
 |---|---|---|
-| REL-01 | **Done** | Renamed user-facing surfaces to “Intermission”; manifest is `1.0.3`. Clean-profile package test finds no old name. Internal IDs unchanged. |
+| REL-01 | **Done** | Renamed user-facing surfaces to “Intermission”; manifest is `1.0.4`. Clean-profile package test finds no old name. Internal IDs unchanged. |
 | REL-02 | **Done (code)** | Open-tab injection now inserts `interceptor.css` before the script, removes duplicate CSS, cleans up on disable/removal, and reveals affected tabs. Permission-revocation cleanup is best-effort; the CSS fail-open covers the case where access is already gone. |
 | REL-03 | **Done** | Page body is `inert` and `aria-hidden` while the pause is open; focus enters the first action, Tab/Shift+Tab are trapped, focus is restored on dismissal; dialog uses `aria-labelledby`; overlay `lang` follows the language setting. |
 | REL-04 | **Done** | CSS-only fail-open verified on a fresh page (hidden at 0.8 s, visible after 8 s). JavaScript startup watchdog added. A deliberately thrown startup error has not been fault-injected separately. |
@@ -321,7 +321,7 @@ These are not confirmed bugs. They must pass before public submission.
 
 ### Verification log — 2026-11-24
 
-Baseline tests ran against `1.0.0` in an isolated Chrome 158 profile. The extension copy used for overlay tests added only a test host permission and a read-only debug hook; the packaged ZIP was tested separately without either. Focus styling was verified in 1.0.1; vent keyboard isolation was verified in 1.0.2. The 1.0.3 startup-order patch was verified in a focused browser harness: a cooldown pass no longer mounts the pause cover, while a normal pause still renders and keeps the page inert.
+Baseline tests ran against `1.0.0` in an isolated Chrome 158 profile. The extension copy used for overlay tests added only a test host permission and a read-only debug hook; the packaged ZIP was tested separately without either. Focus styling was verified in 1.0.1; vent keyboard isolation was verified in 1.0.2. The 1.0.3 startup-order patch was verified in a focused browser harness: a cooldown pass no longer mounts the pause cover, while a normal pause still renders and keeps the page inert. The 1.0.4 document-root guard was verified on 2026-12-20 against live x.com in an isolated Chrome 159 profile: the overlay stayed attached through X's hydration, a dismissal before hydration stayed visible, and a cooldown navigation stayed visible without an overlay flash or blank screen.
 
 - **Baseline flow:** greeting, breathing prep, breathing timer, fact reveal, full-screen check-in after six “Not now” choices, and no auto-dismiss after 11 s.
 - **Open-tab lifecycle:** enabling while a tab is already open inserts the CSS and JS; the host computes `position: fixed` and fills the viewport. Disabling and removing the site remove the host, restore the page, and clear the hide animation.
@@ -415,7 +415,7 @@ The approved runtime work is implemented:
 - **REL-03** modal isolation, focus management, and language metadata.
 - **REL-04** CSS and JavaScript fail-open protection.
 - **REL-05** hardcoded strings moved into the language banks.
-- **REL-08** packaging script, version `1.0.3`, and clean-profile ZIP test.
+- **REL-08** packaging script, version `1.0.4`, and clean-profile ZIP test.
 - **REL-09** return-to-work paths verified.
 - **REL-10** synthetic strict-CSP rendering verified.
 
@@ -428,7 +428,7 @@ All decisions are resolved:
 - **D6** host access is revoked on per-site off/remove; implemented.
 - **REL-06**, **REL-07**, and **REL-11** are implemented.
 
-GitHub Releases provides versioned manual-install packages; `dist/` remains gitignored and ZIPs are attached to releases rather than committed into the source tree. The published v1.0.1 package is 303,038 bytes, contains 17 runtime files, and has SHA-256 `C0FBB5430D8CF7720D9256E71B059E8F0C97C61E415637A622E88F81CA39A72A`. The published v1.0.2 package includes vent keyboard isolation, the clearer add-site permission flow, live language updates for the active-time check-in, verified permission removal before a site is deleted, keyboard-focus retention on toggles, re-localized action messages, and double-click guards on the Add and Allow-access buttons; it is 314,752 bytes (17 runtime files; SHA-256 `A4B4B921C6B7239CE960D718290E932F63CCA8DA7CE7334B008A43BEB7D98AE5`). The published v1.0.3 package stops the pause cover from briefly flashing during full-page navigation inside an enabled site while the reminder cooldown is active; it is 315,285 bytes (17 runtime files; SHA-256 `0032F8E2F380C600CD86A3301D9D42520CC294C67C7AB7C4F1A25D63E667F51B`).
+GitHub Releases provides versioned manual-install packages; `dist/` remains gitignored and ZIPs are attached to releases rather than committed into the source tree. The published v1.0.1 package is 303,038 bytes, contains 17 runtime files, and has SHA-256 `C0FBB5430D8CF7720D9256E71B059E8F0C97C61E415637A622E88F81CA39A72A`. The published v1.0.2 package includes vent keyboard isolation, the clearer add-site permission flow, live language updates for the active-time check-in, verified permission removal before a site is deleted, keyboard-focus retention on toggles, re-localized action messages, and double-click guards on the Add and Allow-access buttons; it is 314,752 bytes (17 runtime files; SHA-256 `A4B4B921C6B7239CE960D718290E932F63CCA8DA7CE7334B008A43BEB7D98AE5`). The published v1.0.3 package stops the pause cover from briefly flashing during full-page navigation inside an enabled site while the reminder cooldown is active; it is 315,285 bytes (17 runtime files; SHA-256 `0032F8E2F380C600CD86A3301D9D42520CC294C67C7AB7C4F1A25D63E667F51B`). The published v1.0.4 package keeps the pause overlay attached and restores page visibility and inert state when a site resets the document root during startup (such as X's hydration); it is 318,840 bytes (17 runtime files; SHA-256 `FBC7CFAA22A4031862238736BFE76FA081B55CF097D36F9BB7646D5BF084AA3B`).
 
 Current distribution plan:
 
