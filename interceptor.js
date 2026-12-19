@@ -53,42 +53,67 @@
   let audioContext = null;
   let focusObserver = null;
   let pageInert = false;
+  let pageReleased = false;
   let previousFocus = null;
-  let previousBodyInert = false;
-  let previousBodyAriaHidden = null;
+  let inertBodies = new Map();
   let startupWatchdog = null;
   let focusInListenerAttached = false;
   let ventKeyIsolationAttached = false;
+  let guardObserver = null;
+  let guardBodyObserver = null;
+  let guardDocumentObserver = null;
+  let observedGuardRoot = null;
+  let observedGuardBody = null;
   const VENT_HITS_TO_COMPLETE = 30;
   const VENT_ROUNDS_PER_DAY = 20;
   const STUDY_FULL_WORDS = 40; // words that fill the quiet progress line
 
-  function setPageInert(inert) {
-    const body = document.body;
+  function applyBodyInert(body) {
     if (!body) return;
-
-    if (inert) {
-      if (pageInert) return;
-      const active = document.activeElement;
-      if (active && active !== body && active !== document.documentElement) {
-        previousFocus = active;
-      }
-      previousBodyInert = body.inert;
-      previousBodyAriaHidden = body.getAttribute("aria-hidden");
-      body.inert = true;
+    if (!inertBodies.has(body)) {
+      inertBodies.set(body, {
+        inert: body.inert,
+        ariaHidden: body.getAttribute("aria-hidden")
+      });
+    }
+    if (!body.inert) body.inert = true;
+    if (body.getAttribute("aria-hidden") !== "true") {
       body.setAttribute("aria-hidden", "true");
-      pageInert = true;
+    }
+  }
+
+  function restoreBodies() {
+    for (const [body, previous] of inertBodies) {
+      body.inert = previous.inert;
+      if (previous.ariaHidden === null) {
+        body.removeAttribute("aria-hidden");
+      } else {
+        body.setAttribute("aria-hidden", previous.ariaHidden);
+      }
+    }
+    inertBodies.clear();
+  }
+
+  function setPageInert(inert) {
+    if (inert) {
+      if (!pageInert) {
+        const active = document.activeElement;
+        if (active && active !== document.documentElement && active !== document.body) {
+          previousFocus = active;
+        }
+        pageInert = true;
+      }
+      const body = document.body;
+      if (body) applyBodyInert(body);
+      for (const trackedBody of [...inertBodies.keys()]) {
+        if (trackedBody !== body && !trackedBody.isConnected) inertBodies.delete(trackedBody);
+      }
       return;
     }
 
     if (!pageInert) return;
-    body.inert = previousBodyInert;
-    if (previousBodyAriaHidden === null) {
-      body.removeAttribute("aria-hidden");
-    } else {
-      body.setAttribute("aria-hidden", previousBodyAriaHidden);
-    }
     pageInert = false;
+    restoreBodies();
 
     const target = previousFocus;
     previousFocus = null;
@@ -99,6 +124,91 @@
         // The site may have removed the element while the pause was open.
       }
     }
+  }
+
+  // Some sites (for example X) hydrate the whole document root and strip
+  // unknown children and attributes from <html>. Keep the cover attached and
+  // the visibility state in place until it is released.
+  function ensurePageVisible() {
+    const root = document.documentElement;
+    if (!root) return;
+    if (host || pageReleased) {
+      if (root.style.getPropertyValue("visibility") !== "visible"
+          || root.style.getPropertyPriority("visibility") !== "important") {
+        root.style.setProperty("visibility", "visible", "important");
+      }
+    }
+    if (pageReleased && !host && !root.hasAttribute("data-focus-friend-revealed")) {
+      root.setAttribute("data-focus-friend-revealed", "");
+    }
+  }
+
+  function observeGuardTargets() {
+    if (!isCurrentInstance() || typeof MutationObserver !== "function") return;
+    const root = document.documentElement;
+    const body = document.body;
+
+    if (!guardDocumentObserver) {
+      guardDocumentObserver = new MutationObserver(() => {
+        if (isCurrentInstance()) syncGuard();
+      });
+      guardDocumentObserver.observe(document, { childList: true });
+    }
+
+    if (!guardObserver) {
+      guardObserver = new MutationObserver(() => {
+        if (isCurrentInstance()) syncGuard();
+      });
+    }
+    if (root && root !== observedGuardRoot) {
+      guardObserver.disconnect();
+      guardObserver.observe(root, {
+        childList: true,
+        attributes: true,
+        attributeFilter: ["style", "data-focus-friend-revealed"]
+      });
+      observedGuardRoot = root;
+    }
+
+    if (!guardBodyObserver) {
+      guardBodyObserver = new MutationObserver(() => {
+        if (isCurrentInstance()) syncGuard();
+      });
+    }
+    if (body && body !== observedGuardBody) {
+      guardBodyObserver.disconnect();
+      guardBodyObserver.observe(body, {
+        attributes: true,
+        attributeFilter: ["inert", "aria-hidden"]
+      });
+      observedGuardBody = body;
+    }
+  }
+
+  function syncGuard() {
+    if (!isCurrentInstance()) return;
+    const root = document.documentElement;
+    if (!root) return;
+
+    if (host && host.parentNode !== root) {
+      root.appendChild(host);
+    }
+    ensurePageVisible();
+    if (pageInert && document.body) {
+      applyBodyInert(document.body);
+    }
+    observeGuardTargets();
+  }
+
+  function disconnectGuard() {
+    guardObserver?.disconnect();
+    guardBodyObserver?.disconnect();
+    guardDocumentObserver?.disconnect();
+    guardObserver = null;
+    guardBodyObserver = null;
+    guardDocumentObserver = null;
+    observedGuardRoot = null;
+    observedGuardBody = null;
   }
 
   function getFocusableElements() {
@@ -235,6 +345,7 @@
     selectedGoodbyeIndex = null;
     // Mark the page as released so the declarative hide rule cannot apply again
     // if the site later clears the inline visibility style.
+    pageReleased = true;
     document.documentElement?.setAttribute("data-focus-friend-revealed", "");
     document.documentElement?.style.setProperty("visibility", "visible", "important");
     setPageInert(false);
@@ -1310,6 +1421,7 @@
     page.appendChild(host);
 
     // The cover is mounted before the hidden page is made visible.
+    pageReleased = false;
     page.removeAttribute("data-focus-friend-revealed");
     page.style.setProperty("visibility", "visible", "important");
 
@@ -1328,6 +1440,7 @@
       document.addEventListener("focusin", handleFocusIn, true);
       focusInListenerAttached = true;
     }
+    syncGuard();
     return true;
   }
 
@@ -3357,6 +3470,7 @@
   }
 
   function cleanupInstance() {
+    disconnectGuard();
     if (activeTrackerTimer) {
       clearInterval(activeTrackerTimer);
       activeTrackerTimer = null;
@@ -3394,6 +3508,7 @@
       // straight through. Mounting here would paint the pause for a frame or
       // two on every full-page navigation inside an enabled site.
       if (document.documentElement) {
+        observeGuardTargets();
         void checkAndShow();
         armStartupWatchdog();
         return;
@@ -3402,6 +3517,7 @@
       const observer = new MutationObserver(() => {
         if (!document.documentElement) return;
         observer.disconnect();
+        observeGuardTargets();
         void checkAndShow();
         armStartupWatchdog();
       });
